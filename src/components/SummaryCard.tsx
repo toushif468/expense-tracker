@@ -1,5 +1,6 @@
 import { DollarSign, TrendingDown, TrendingUp } from 'lucide-react'
 import React from 'react'
+import Toast from './Toast'
 
 interface SummaryCardProps {
   totalIncome: number
@@ -8,6 +9,8 @@ interface SummaryCardProps {
 }
 
 const SummaryCard: React.FC<SummaryCardProps> = ({ totalIncome, totalExpenses, balance }) => {
+
+
   return (
     <div className='grid grid-cols-1 md:grid-cols-3 gap-6 mb-12'>
 

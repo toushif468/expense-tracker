@@ -1,70 +1,120 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Header from './components/Header'
 import Toast from './components/Toast'
 import SummaryCard from './components/SummaryCard'
 import AddExpensesForm from './components/AddExpensesForm'
 import FilterTab from './components/FilterTab'
 import ExpansesList from './components/ExpansesList'
-
-type ToastItem = {
-  id: number;
-  message: string;
-  type: 'success' | 'error' | 'info'
-};
-
-
+import type { Expense, ExpenseType } from './types/expense'
 
 const App = () => {
+  type ToastVariant = "success" | "error" | "info";
 
-  const [formData, setFormData] = useState({
-    describe: "",
-    amount: "",
-    category: "other",
-    date: "",
-    type: "income",
+  interface ToastType {
+    id: number;
+    message: string;
+    type: ToastVariant;
+  }
+
+  type FilterType = "all" | "expense" | "income";
+
+
+  const [formData, setFormData] = useState<{
+    description: string;
+    amount: string;
+    category: string;
+    date: string;
+    type: ExpenseType;
+  }>
+
+    ({
+      description: "",
+      amount: "",
+      category: "",
+      date: "",
+      type: "income"
+    });
+
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [expenses, setExpenses] = useState<Expense[]>([]);
+  const [filter, setFilter] = useState<FilterType>("all");
+  const [toast, setToast] = useState<ToastType[]>([]);
+
+
+
+  //local storage feature
+
+  useEffect(() => {
+    const savedExpenses = localStorage.getItem("expenses");
+
+    if (savedExpenses) {
+      setExpenses(JSON.parse(savedExpenses) as Expense[]);
+    }
+  }, [])
+
+  useEffect(() => {
+    if (expenses.length > 0) {
+      localStorage.setItem("expenses", JSON.stringify((expenses)));
+    }
+  }, [expenses])
+
+  //toast notification logic
+  const showToast = (message: string, type: ToastVariant) => {
+    const id: number = Date.now();
+
+    const toast: ToastType = { id, message, type };
+    setToast((prev) => [...prev, toast]);
+
+
+    setTimeout(() => {
+      setToast((prev) => prev.filter((t) => t.id !== id))
+    }, 4000);
+
+  };
+
+
+
+  const RemoveToast = (id: number) => {
+    setToast((prev) => prev.filter((t) => t.id !== id));
+  }
+
+  //calculate total income
+  const totalIncome = expenses.filter((exp) => exp.type === "income").reduce((acc, exp) => acc + exp.amount, 0);
+
+  //calculate total expense
+  const totalExpense = expenses.filter((exp) => exp.type === "expense").reduce((acc, exp) => acc + exp.amount, 0);
+
+  const balance = totalIncome - totalExpense;
+
+  const filterExpenses = expenses.filter((exp) => {
+    if (filter === "all") return true;
+    return exp.type === filter;
   });
 
 
-  const [editedId, setEditedId] = useState<number | null>(null);
-  const [expenses, setExpenses] = useState<any[]>([]);
-  const [filter, setFilter] = useState<string>('all');
-  const [toasts, setToasts] = useState<ToastItem[]>([]);
-
-  // Function to show a new toast. It creates a new toast and adds it to the list of toasts. it also sets a timer to automatically remove the toast after 4 seconds. It uses the current timestamp as a unique ID for each toast. It accepts a message and a type ('success' or 'error') as parameters.
-
-  const showToast = (message: string, type: 'success' | 'error' | 'info') => {
-
-
-    const id = Date.now(); // Creates a unique timestamp
-    const newToast: ToastItem = { id, message, type }; // New toast object that carrries id, message and type. it packages your individual pieces of data into a single "delivery box" that your app can easily move around.
-    setToasts(prev => [...prev, newToast]); // Adds it to the list
-    // The Auto-Delete Timer after 4 seconds
-    setTimeout(() => setToasts(prev => prev.filter((t) => t.id !== id)), 4000);
-  };
-
-  const RemoveToast = (id: number) => {
-    setToasts(prev => prev.filter((t) => t.id !== id));
+  const handleEdit = (expense: Expense) => {
+    setFormData(
+      { description: expense.description, amount: expense.amount.toString(), category: expense.category, date: expense.date, type: expense.type }
+    );
+    setEditingId(expense.id);
+    showToast("Entry loaded for editing", "info");
   };
 
 
-  // Calculate Total Income 
-  const totalIncome = expenses.filter((exp) => exp.type === 'income').reduce((acc, exp) => acc + exp.amount, 0);
-
-  // Total Income
-  const totalExpenses = expenses.filter((exp) => exp.type === "expense").reduce((acc, exp) => acc + exp.amount, 0);
-
-  const balance = totalIncome - totalExpenses;
-
-  function setEditingId(id: number | null): void {
-    throw new Error('Function not implemented.')
+  const handleDelete = (id: number) => {
+    const expenseToDelete = expenses.find((exp) => exp.id === id);
+    setExpenses(expenses.filter((exp) => exp.id !== id));
+    showToast(`${expenseToDelete?.type === "income" ? "income" : "expense"} deleted successfully`, "error");
   }
 
+
+
+
+
   return (
-
-
-    < div className='min-h-screen bg-linear-to-br from-slate-900 via-purple-900 to-slate-900 p-4' >
+    <div className='min-h-screen bg-linear-to-br from-slate-900 via-purple-900 to-slate-900 p-4'>
       {/* Toast */}
-      < Toast toasts={toasts} removeToast={RemoveToast} />
+      <Toast toasts={toast} removeToast={RemoveToast} />
 
 
       <div className="max-w-7xl mx-auto">
@@ -73,28 +123,28 @@ const App = () => {
 
 
         {/* summary card */}
-        <SummaryCard totalIncome={totalIncome} totalExpenses={totalExpenses} balance={balance} />
+        <SummaryCard totalIncome={totalIncome} totalExpenses={totalExpense} balance={balance} />
 
 
         <div className='grid grid-cols-1 xl:grid-cols-5 gap-8'>
 
           <div className='xl:col-span-2'>
-            <AddExpensesForm formData={formData} setFormData={setFormData} editingId={setEditingId} expenses={expenses} setExpenses={setExpenses} showToast={ showToast} />
+            <AddExpensesForm formData={formData} setFormData={setFormData} editingId={editingId} setEditingId={setEditingId} expenses={expenses} setExpenses={setExpenses} showToast={showToast} />
           </div>
 
           <div className='xl:col-span-3'>
             <div className='bg-white/5 backdrop-blur-lg rounded-3xl border border-white/10 shadow-2xl overflow-x-hidden'>
-              <FilterTab />
+              <FilterTab filter={filter} setFilter={setFilter} />
 
               {/* expanse list */}
 
-              <ExpansesList />
+              <ExpansesList filterExpenses={filterExpenses} handleEdit={handleEdit} handleDelete={handleDelete} />
             </div>
           </div>
 
         </div>
       </div>
-    </div >
+    </div>
   )
 }
 

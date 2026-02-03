@@ -1,7 +1,9 @@
 import { AlertCircle, Check, X } from 'lucide-react'
 import React from 'react'
 
-type Toast = { id: number; message: string; type: 'success' | 'error' | 'info' };
+type Toast = { id: number; 
+  message: string; 
+  type: 'success' | 'error' | 'info' };
 interface ToastProps {
   toasts: Toast[];
   removeToast: (id: number) => void;
