@@ -1,84 +1,69 @@
 import { Calendar, DollarSign, Edit2, Tag, Trash2, TrendingDown, TrendingUp } from 'lucide-react'
-import React from 'react'
 import type { Expense } from '../types/expense';
 
-
-interface ExpansesListProps {
+interface ExpensesListProps {
   filterExpenses: Expense[];
   handleEdit: (expense: Expense) => void;
   handleDelete: (id: number) => void;
-  
 }
 
-
-const ExpensesList = ({ filterExpenses, handleEdit, handleDelete }: ExpansesListProps) => {
+const ExpensesList = ({ filterExpenses, handleEdit, handleDelete }: ExpensesListProps) => {
   return (
-    <div className='p-8 max-h-96 overflow-y-auto'>
-      {
-        filterExpenses.length === 0 ? (<div className='text-center py-16'>
-          <div className='p-6 bg-linear-to-r from-purple-500/20 to-pink-500/20 rounded-3xl inline-block mb-6'>
-            <DollarSign className='w-16 h-16 text-purple-400' />
+    <div className='p-6 min-h-[400px]'>
+      {filterExpenses.length === 0 ? (
+        <div className='h-full flex flex-col items-center justify-center py-20 text-center'>
+          <div className='p-5 bg-zinc-900 border border-zinc-800 rounded-full mb-4 shadow-sm'>
+            <DollarSign className='w-8 h-8 text-zinc-500' />
           </div>
-          <p className='text-gray-300 text-xl mb-2'>No entries found</p>
-          <p className='text-gray-500'>Start by adding your first transaction</p>
-        </div>) : (
-          < div className='space-y-4'>
-            {
-              filterExpenses.map((exp) => (
-                <div key={exp.id} className='flex items-center justify-between p-6 bg-gray-800/30 rounded-2xl border border-gray-700/50 hover:bg-gray-800/50 hover:border-gray-600/50 transition-all duration-200'>
-                  <div className='flex items-center space-x-6'>
-                    <div className={`p-3 rounded-2xl ${exp.type === "income" ? "bg-emerald-500/20 text-emerald-400" : "bg-red-500/20 text-red-400"}`}>
-                      {/* Condtional Rendering */}
-                      {
-                        exp.type === "income" ? (<TrendingUp className='h-6 w-6' />) :
-                          (<TrendingDown className='h-6 w-6' />)
-                      }
+          <p className='text-zinc-200 font-medium text-lg mb-1'>No entries found</p>
+          <p className='text-zinc-500 text-sm'>Start by adding your first transaction on the left.</p>
+        </div>
+      ) : (
+        <div className='space-y-3'>
+          {filterExpenses.map((exp) => (
+            <div key={exp.id} className='group flex items-center justify-between p-4 bg-zinc-900/40 rounded-2xl border border-zinc-800/50 hover:bg-zinc-800/60 hover:border-zinc-700 transition-all duration-200'>
 
+              <div className='flex items-center space-x-4'>
+                <div className={`p-3 rounded-xl flex-shrink-0 ${exp.type === "income" ? "bg-emerald-500/10 text-emerald-400 border border-emerald-500/20" : "bg-rose-500/10 text-rose-400 border border-rose-500/20"}`}>
+                  {exp.type === "income" ? <TrendingUp className='h-5 w-5' /> : <TrendingDown className='h-5 w-5' />}
+                </div>
 
-                    </div>
-                    <div>
-                      <p className='font-semibold text-white text-lg'>{exp.description}</p>
-                      <div className='flex items-center space-x-6 text-sm text-gray-400 mt-1'>
-                        <span className='flex items-center'>
-                          <Tag className='w-4 h-4 mr-2' />
-                          {exp.category}
-                        </span>
-                        <span className='flex items-center'>
-                          <Calendar className='w-4 h-4 mr-2' />
-                          {new Date(exp.date).toLocaleDateString("en-US", {
-                            year: "numeric",
-                            month: "short",
-                            day: "numeric",
-                          })}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                  <div className='flex items-center space-x-4'>
-                    <span className={`font-bold text-2xl ${exp.type === "income" ? "text-emerald-400" : "text-red-400"}`}>
-                      {
-                        exp.type === "income" ? "+" : "-"
-                      } ${exp.amount.toFixed(2)}
+                <div>
+                  <p className='font-medium text-zinc-100'>{exp.description}</p>
+                  <div className='flex items-center space-x-4 text-xs text-zinc-500 mt-1.5'>
+                    <span className='flex items-center bg-zinc-800/50 px-2 py-0.5 rounded-md'>
+                      <Tag className='w-3 h-3 mr-1.5' />
+                      {exp.category}
                     </span>
-                    <div className='flex space-x-2'>
-                      <button className='p-3 text-gray-400 hover:text-blue-400 hover:bg-blue-500/20 rounded-xl transition-all duration-200' onClick={()=>handleEdit(exp)}>
-                        <Edit2 className='w-5 h-5' />
-                      </button>
-                      <button className='p-3 text-gray-400 hover:text-red-400 hover:bg-red-500/20 rounded-xl transition-all duration-200' onClick={()=>handleDelete(exp.id)}>
-                        <Trash2 className='w-5 h-5' />
-                      </button>
-                    </div>
+                    <span className='flex items-center'>
+                      <Calendar className='w-3 h-3 mr-1.5' />
+                      {new Date(exp.date).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}
+                    </span>
                   </div>
                 </div>
-              ))
-            }
-          </div>
-        )
-      }
+              </div>
 
+              <div className='flex flex-col items-end space-y-2'>
+                <span className={`font-semibold ${exp.type === "income" ? "text-emerald-400" : "text-rose-400"}`}>
+                  {exp.type === "income" ? "+" : "-"}${exp.amount.toFixed(2)}
+                </span>
 
+                {/* Actions - show clearly on hover for desktop, always for mobile */}
+                <div className='flex space-x-1 opacity-100 lg:opacity-0 group-hover:opacity-100 transition-opacity'>
+                  <button onClick={() => handleEdit(exp)} className='p-1.5 text-zinc-500 hover:text-indigo-400 hover:bg-indigo-500/10 rounded-lg transition-colors'>
+                    <Edit2 className='w-4 h-4' />
+                  </button>
+                  <button onClick={() => handleDelete(exp.id)} className='p-1.5 text-zinc-500 hover:text-rose-400 hover:bg-rose-500/10 rounded-lg transition-colors'>
+                    <Trash2 className='w-4 h-4' />
+                  </button>
+                </div>
+              </div>
 
-    </div >
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   )
 }
 

@@ -1,19 +1,19 @@
 import { Wallet } from 'lucide-react'
-import React from 'react'
 
 const Header = () => {
   return (
-    <div className='text-center mb-12'>
-      <div className='flex items-center justify-center mb-6'>
-        <div className='p-4 bg-linear-to-r from-emerald-500 to-blue-500 rounded-2xl shadow-lg'>
-          <Wallet className='w-12 h-12 text-white'/>
+    <div className='flex flex-col items-center text-center mb-8 pt-4'>
+      <div className='flex items-center justify-center mb-4'>
+        <div className='p-3 bg-zinc-900 border border-zinc-800 rounded-2xl shadow-sm'>
+          <Wallet className='w-8 h-8 text-indigo-400' />
         </div>
       </div>
-      <h1 className='text-5xl font-bold bg-linear-to-r from-emerald-400 via-blue-400 to-purple-400 bg-clip-text text-transparent mb-4'>MoneyFlow</h1>
-      <p className='text-gray-300 text-xl'>Master you finance with style</p>
+      <h1 className='text-4xl md:text-5xl font-extrabold tracking-tight text-white mb-2'>
+        Finance Management
+      </h1>
+      <p className='text-zinc-400 text-lg'>Master your finances with style.</p>
     </div>
   )
 }
 
 export default Header
-

@@ -1,40 +1,45 @@
-import { AlertCircle, Check, X } from 'lucide-react'
-import React from 'react'
+import { AlertCircle, Check, Info, X } from 'lucide-react'
+// import React from 'react'
+import type { ToastType } from '../App';
 
-type Toast = { id: number; 
-  message: string; 
-  type: 'success' | 'error' | 'info' };
 interface ToastProps {
-  toasts: Toast[];
+  toasts: ToastType[];
   removeToast: (id: number) => void;
 }
 
 const Toast = ({ toasts, removeToast }: ToastProps) => {
+  const getToastStyles = (type: string) => {
+    switch (type) {
+      case 'success': return 'bg-zinc-900 border-zinc-800 border-l-emerald-500 text-zinc-100';
+      case 'error': return 'bg-zinc-900 border-zinc-800 border-l-rose-500 text-zinc-100';
+      case 'info': return 'bg-zinc-900 border-zinc-800 border-l-indigo-500 text-zinc-100';
+      default: return 'bg-zinc-900 border-zinc-800 border-l-zinc-500 text-zinc-100';
+    }
+  }
 
-  // map method logic
+  const getIcon = (type: string) => {
+    switch (type) {
+      case 'success': return <Check className="w-5 h-5 mr-3 text-emerald-400 shrink-0" />;
+      case 'error': return <AlertCircle className="w-5 h-5 mr-3 text-rose-400 shrink-0" />;
+      case 'info': return <Info className="w-5 h-5 mr-3 text-indigo-400 shrink-0" />;
+      default: return null;
+    }
+  }
+
   return (
-    <div className="fixed top-4 right-4 z-50 space-y-2">
+    <div className="fixed top-4 right-4 z-50 space-y-3">
       {toasts.map((t) => (
         <div
           key={t.id}
-          className={`flex items-center p-4 rounded-lg shadow-lg backdrop-blur-sm border transform transition-all duration-300 ease-in-out ${`Toast.type === "Success" ? bg-green-700 border-green-700 text-green-100 : bg-yellow-700 border-red-500 text-yellow-100`}`}
+          className={`flex items-center p-4 rounded-xl shadow-2xl border border-l-4 min-w-[300px] transform transition-all duration-300 ease-in-out ${getToastStyles(t.type)}`}
         >
-          {t.type === 'success' && (
-            <Check className="w-5 h-5 mr-2 shrink-0" />
-          ) }
-          {t.type === 'error' && (
-            <AlertCircle className="w-5 h-5 mr-2 shrink-0" />
-          ) }
-
-          {t.type === 'info' && 
-            <AlertCircle className="w-5 h-5 mr-2 shrink-0" />
-          }
-
-          <span className="mr-2">{t.message}</span>
+          {getIcon(t.type)}
+          
+          <span className="mr-4 font-medium text-sm">{t.message}</span>
 
           <button
             onClick={() => removeToast(t.id)}
-            className="ml-auto text-gray-300 hover:text-white transition-colors"
+            className="ml-auto text-zinc-500 hover:text-zinc-300 bg-zinc-800/50 hover:bg-zinc-800 p-1 rounded-md transition-colors"
             aria-label="dismiss toast"
           >
             <X className="w-4 h-4" />
